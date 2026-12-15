@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<title>Dördbəndli mexanizm (A-B-C-D) + E nöqtəsi BC üzərində</title>
+<meta name="claude:search" content="Dördbəndli oynaq mexanizminin (A-B-C-D) kinematik simulyatoru. İstifadəçi buraxma uzunluqlarını, D nöqtəsinin koordinatlarını və bucaq sürətini daxil edir, B, C və BC üzərindəki E nöqtəsinin trayektoriyalarını canlı izləyir. Dörd bəndli mexanizm, krivoşip-yellənən, nəzəri mexanika laboratoriyası.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e9f0f7;--card:#ffffff;--ink:#1d2b3a;--muted:#5b6b7b;--line:#cfd9e3;--accent:#2a7da3;--accent-ink:#ffffff;--warn:#c96a6a;--soft:#eef2f6;--canvas:#fffaf0;--grid:#eadfc6;--link:#2a2f36;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a24;--card:#182533;--ink:#e6eef6;--muted:#9fb2c4;--line:#2c3e50;--accent:#4aa3cc;--accent-ink:#06202e;--warn:#d98080;--soft:#223245;--canvas:#1b2a38;--grid:#2c4054;--link:#d6e2ee}}
+:root[data-theme="dark"]{--bg:#0f1a24;--card:#182533;--ink:#e6eef6;--muted:#9fb2c4;--line:#2c3e50;--accent:#4aa3cc;--accent-ink:#06202e;--warn:#d98080;--soft:#223245;--canvas:#1b2a38;--grid:#2c4054;--link:#d6e2ee}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Calibri,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.4}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 4px 14px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;background:var(--canvas);border-radius:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 14px}
+label{display:block;font-weight:700;font-size:.9rem;margin-bottom:4px}
+input[type=number]{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);font:inherit}
+input[type=color]{width:56px;height:34px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:2px}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0 8px}
+button{padding:11px 14px;border:0;border-radius:24px;background:var(--soft);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink)}
+button.danger{background:var(--warn);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;max-width:420px}
+.read{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;color:var(--muted);font-size:.9rem}
+.note{text-align:center;color:var(--muted);font-size:.85rem;margin:6px 0 0}
+#err{color:var(--warn);font-weight:700;min-height:1.2em;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Dördbəndli mexanizm (A-B-C-D) + E nöqtəsi BC üzərində</h1>
+<section class="card">
+<canvas id="cv" width="1000" height="625" aria-label="Dördbəndli mexanizmin animasiyası"></canvas>
+<div class="read"><span id="rphi">φ = 67.7°</span><span id="rB">B(0.084; 0.204)</span><span id="rC">C(1.520; 0.700)</span><span id="rE">E(0.582; 0.778)</span></div>
+<div id="err" role="status"></div>
+</section>
+<section class="card">
+<div class="grid">
+<div><label for="l1">l₁ = AB [m]</label><input id="l1" type="number" step="0.01" value="0.22"></div>
+<div><label for="l2">l₂ = BC [m]</label><input id="l2" type="number" step="0.01" value="1.52"></div>
+<div><label for="l3">l₃ = CD [m]</label><input id="l3" type="number" step="0.01" value="0.50"></div>
+<div><label for="dx">D nöqtəsinin x (m)</label><input id="dx" type="number" step="0.01" value="1.50"></div>
+<div><label for="dy">D nöqtəsinin y (m)</label><input id="dy" type="number" step="0.01" value="0.2"></div>
+<div><label for="w">Bucaq sürəti ω [rad/s]</label><input id="w" type="number" step="0.1" value="3.8"></div>
+<div><label for="ea">E bucağı (BC-yə nəzərən) [°]</label><input id="ea" type="number" step="1" value="30"></div>
+<div><label for="k">L_BE / L_BC</label><input id="k" type="number" step="0.05" value="0.5"></div>
+<div><label for="cB">B nöqtəsi iz rəngi</label><input id="cB" type="color" value="#7a8791"></div>
+<div><label for="cC">C nöqtəsi iz rəngi</label><input id="cC" type="color" value="#2e9e5b"></div>
+<div><label for="cE">E nöqtəsi iz rəngi</label><input id="cE" type="color" value="#d64545"></div>
+</div>
+<div class="btns">
+<button id="go" class="primary">▶ Başlat</button>
+<button id="stop">⏸ Dayandır</button>
+<button id="rst">⟲ Bucağı sıfırla</button>
+<button id="clr" class="danger">Bütün izləri təmizlə</button>
+</div>
+<label for="phi">Əl ilə φ (dərəcə)</label>
+<input id="phi" type="range" min="0" max="360" step="0.5" value="0">
+<p class="note">Mexanizm: A(0,0) – AB (l₁) – B – BC (l₂) – C – CD (l₃) – D(x,y). E nöqtəsi BC üzərində (L_BE = nisbət × l₂) verilmiş bucaq altındadır. İzlərin rəngini seçə bilərsiniz.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d");
+let phi=0,run=false,last=0,prevC=null,tr={B:[],C:[],E:[]};
+const num=id=>parseFloat($(id).value);
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function solve(p){
+  const l1=num("l1"),l2=num("l2"),l3=num("l3"),Dx=num("dx"),Dy=num("dy"),k=num("k"),ea=num("ea")*Math.PI/180;
+  if(![l1,l2,l3,Dx,Dy,k,ea].every(isFinite)||l1<=0||l2<=0||l3<=0) return null;
+  const B={x:l1*Math.cos(p),y:l1*Math.sin(p)};
+  const dx=Dx-B.x,dy=Dy-B.y,d=Math.hypot(dx,dy);
+  if(d>l2+l3||d<Math.abs(l2-l3)||d===0) return null;
+  const a=(l2*l2-l3*l3+d*d)/(2*d),h=Math.sqrt(Math.max(0,l2*l2-a*a));
+  const mx=B.x+a*dx/d,my=B.y+a*dy/d;
+  const c1={x:mx+h*dy/d,y:my-h*dx/d},c2={x:mx-h*dy/d,y:my+h*dx/d};
+  let C=c1;
+  if(prevC){C=Math.hypot(c1.x-prevC.x,c1.y-prevC.y)<=Math.hypot(c2.x-prevC.x,c2.y-prevC.y)?c1:c2}
+  else if(c2.y>c1.y){C=c2}
+  const ux=(C.x-B.x)/l2,uy=(C.y-B.y)/l2,L=k*l2;
+  const E={x:B.x+L*(ux*Math.cos(ea)-uy*Math.sin(ea)),y:B.y+L*(ux*Math.sin(ea)+uy*Math.cos(ea))};
+  return {B,C,E,D:{x:Dx,y:Dy},l1,l2,l3,L};
+}
+function view(s){
+  const m=s.l1+Math.max(s.l3,s.L)+0.25;
+  const x0=Math.min(0,s.D.x)-m,x1=Math.max(0,s.D.x)+m,y0=Math.min(0,s.D.y)-m,y1=Math.max(0,s.D.y)+m;
+  const sc=Math.min(cv.width/(x1-x0),cv.height/(y1-y0));
+  const ox=(cv.width-sc*(x1-x0))/2-x0*sc,oy=(cv.height+sc*(y1-y0))/2+y0*sc;
+  return {X:x=>ox+x*sc,Y:y=>oy-y*sc,sc,x0,x1,y0,y1};
+}
+function dot(v,p,col,r){ctx.fillStyle=col;ctx.beginPath();ctx.arc(v.X(p.x),v.Y(p.y),r,0,7);ctx.fill()}
+function seg(v,a,b,col,w){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(v.X(a.x),v.Y(a.y));ctx.lineTo(v.X(b.x),v.Y(b.y));ctx.stroke()}
+function label(v,p,t,col){ctx.fillStyle=col;ctx.font="bold 22px Calibri,Arial";ctx.fillText(t,v.X(p.x)+10,v.Y(p.y)-10)}
+function draw(){
+  const s=solve(phi);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(!s){$("err").textContent="Bu bucaqda və ya bu ölçülərlə mexanizm qurulmur. Uzunluqları və D nöqtəsini yoxlayın.";return}
+  $("err").textContent="";
+  const v=view(s),ink=css("--ink"),grid=css("--grid");
+  ctx.strokeStyle=grid;ctx.lineWidth=1;
+  for(let x=Math.ceil(v.x0*2)/2;x<=v.x1;x+=0.5){ctx.beginPath();ctx.moveTo(v.X(x),0);ctx.lineTo(v.X(x),cv.height);ctx.stroke()}
+  for(let y=Math.ceil(v.y0*2)/2;y<=v.y1;y+=0.5){ctx.beginPath();ctx.moveTo(0,v.Y(y));ctx.lineTo(cv.width,v.Y(y));ctx.stroke()}
+  const cols={B:$("cB").value,C:$("cC").value,E:$("cE").value};
+  ["B","C","E"].forEach(n=>{const a=tr[n];if(a.length<2)return;ctx.strokeStyle=cols[n];ctx.lineWidth=2.5;ctx.beginPath();a.forEach((p,i)=>i?ctx.lineTo(v.X(p.x),v.Y(p.y)):ctx.moveTo(v.X(p.x),v.Y(p.y)));ctx.stroke()});
+  seg(v,{x:0,y:0},s.B,ink,7);seg(v,s.B,s.C,css("--accent"),7);seg(v,s.C,s.D,ink,7);
+  seg(v,s.B,s.E,cols.E,3);seg(v,s.E,s.C,cols.E,0.001);
+  dot(v,{x:0,y:0},ink,9);dot(v,s.D,ink,9);dot(v,s.B,cols.B,8);dot(v,s.C,cols.C,8);dot(v,s.E,cols.E,8);
+  label(v,{x:0,y:0},"A",ink);label(v,s.B,"B",ink);label(v,s.C,"C",ink);label(v,s.D,"D",ink);label(v,s.E,"E",cols.E);
+  const f=n=>n.toFixed(3);
+  $("rphi").textContent="φ = "+((phi*180/Math.PI)%360).toFixed(1)+"°";
+  $("rB").textContent="B("+f(s.B.x)+"; "+f(s.B.y)+")";$("rC").textContent="C("+f(s.C.x)+"; "+f(s.C.y)+")";$("rE").textContent="E("+f(s.E.x)+"; "+f(s.E.y)+")";
+}
+function step(){
+  const s=solve(phi);
+  if(s){prevC=s.C;[["B",s.B],["C",s.C],["E",s.E]].forEach(([n,p])=>{tr[n].push({x:p.x,y:p.y});if(tr[n].length>4000)tr[n].shift()})}
+  draw();
+}
+function frame(t){
+  if(!run)return;
+  const dt=Math.min(0.05,(t-last)/1000);last=t;
+  phi+=num("w")*dt;
+  $("phi").value=((phi*180/Math.PI)%360+360)%360;
+  step();requestAnimationFrame(frame);
+}
+$("go").onclick=()=>{if(!run){run=true;last=performance.now();requestAnimationFrame(frame)}};
+$("stop").onclick=()=>{run=false};
+$("rst").onclick=()=>{run=false;phi=0;prevC=null;$("phi").value=0;step()};
+$("clr").onclick=()=>{tr={B:[],C:[],E:[]};draw()};
+$("phi").oninput=e=>{phi=parseFloat(e.target.value)*Math.PI/180;step()};
+["l1","l2","l3","dx","dy","k","ea","cB","cC","cE"].forEach(id=>$(id).addEventListener("input",()=>{if(!["cB","cC","cE"].includes(id)){tr={B:[],C:[],E:[]};prevC=null}draw()}));
+step();
+</script>
+
+
+</body></html>
